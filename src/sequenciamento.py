@@ -83,14 +83,14 @@ def agente_territorial(x, y, pediatrico):
     return 3 if linha < 37 else 4
 
 
-def atribuir(vitimas, geometria):
+def atribuir(vitimas, geometria, setor=agente_territorial):
     """Distribui blocos de um cluster/faixa etária e avalia cooperação por carga."""
     ativas = vitimas.loc[vitimas.tri != PRETA].copy()
     ativas["pediatrico"] = ativas.idade <= 12
     blocos = []
     for (cluster, pediatrico), grupo in ativas.groupby(["cluster", "pediatrico"]):
         x, y = grupo[ESPACIAIS].mean()
-        agente = agente_territorial(x, y, pediatrico)
+        agente = setor(x, y, pediatrico)
         blocos.append(dict(cluster=cluster, pediatrico=pediatrico, ids=grupo.index.to_numpy(),
                            x=x, y=y, inicial=agente, agente=agente))
 
@@ -122,7 +122,7 @@ def atribuir(vitimas, geometria):
             origem = bloco["agente"]
             if origem <= 2:
                 continue
-            destino = agente_territorial(bloco["x"], bloco["y"], True)
+            destino = setor(bloco["x"], bloco["y"], True)
             doador = np.setdiff1d(atual[origem], bloco["ids"])
             receptor = np.r_[atual[destino], bloco["ids"]]
             novos_d, novos_n = ds.copy(), ns.copy()
